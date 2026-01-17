@@ -1,0 +1,154 @@
+-- ===== King of God Hub Ultimate – Mobile Friendly & Green =====
+repeat task.wait() until game:IsLoaded()
+
+local Players = game:GetService("Players")
+local LP = Players.LocalPlayer
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+
+-- ===== GLOBAL SETTINGS =====
+_G.AutoFarm = false
+_G.AutoHeal = false
+_G.AutoSkills = false
+_G.AutoAura = false
+_G.AutoStats = true
+_G.AutoWeapons = true
+_G.AutoStyles = true
+_G.GUIVisible = true -- Toggle GUI
+
+-- ===== TOGGLE GUI KEY =====
+UIS.InputBegan:Connect(function(input, gp)
+    if input.KeyCode == Enum.KeyCode.RightControl then
+        _G.GUIVisible = not _G.GUIVisible
+        ScreenGui.Enabled = _G.GUIVisible
+    end
+end)
+
+-- ===== CREATE MAIN GUI =====
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "KingOfGodHubGUI"
+ScreenGui.Enabled = _G.GUIVisible
+
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.fromScale(0.9,0.85) -- أكبر للأجهزة الجوالية
+Main.Position = UDim2.fromScale(0.05,0.07)
+Main.BackgroundColor3 = Color3.fromRGB(0,0,0) -- خلفية سوداء
+Main.Active = true
+Main.Draggable = true
+Main.ClipsDescendants = true
+local MainCorner = Instance.new("UICorner", Main)
+MainCorner.CornerRadius = UDim.new(0,25)
+
+-- ===== TITLE =====
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.fromScale(1,0.12)
+Title.BackgroundTransparency = 1
+Title.Text = "KING OF GOD HUB – MOBILE"
+Title.TextColor3 = Color3.fromRGB(144,238,144) -- أخضر فاتح
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+
+-- ===== TAB PANEL =====
+local TabFrame = Instance.new("Frame", Main)
+TabFrame.Size = UDim2.fromScale(0.22,0.88)
+TabFrame.Position = UDim2.fromScale(0,0.12)
+TabFrame.BackgroundColor3 = Color3.fromRGB(20,20,20) -- داكنة للتميز
+local TabCorner = Instance.new("UICorner", TabFrame)
+TabCorner.CornerRadius = UDim.new(0,20)
+
+local Tabs = {"World1","World2","World3","Weapons","Styles","Settings"}
+local TabButtons = {}
+
+for i,t in ipairs(Tabs) do
+    local btn = Instance.new("TextButton", TabFrame)
+    btn.Size = UDim2.fromScale(0.9,0.13)
+    btn.Position = UDim2.fromScale(0.05,(i-1)*0.15)
+    btn.Text = t
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamBold
+    btn.TextColor3 = Color3.fromRGB(144,238,144) -- أخضر فاتح
+    btn.BackgroundColor3 = Color3.fromRGB(30,30,30) -- خلفية داكنة
+    local c = Instance.new("UICorner", btn)
+    c.CornerRadius = UDim.new(0,15)
+    TabButtons[t] = btn
+
+    -- Hover Animation
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn,TweenInfo.new(0.25,Enum.EasingStyle.Quad),{BackgroundColor3=Color3.fromRGB(50,50,50)}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn,TweenInfo.new(0.25,Enum.EasingStyle.Quad),{BackgroundColor3=Color3.fromRGB(30,30,30)}):Play()
+    end)
+end
+
+-- ===== CONTENT FRAME =====
+local ContentFrame = Instance.new("Frame", Main)
+ContentFrame.Size = UDim2.fromScale(0.75,0.88)
+ContentFrame.Position = UDim2.fromScale(0.24,0.12)
+ContentFrame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+local ContentCorner = Instance.new("UICorner", ContentFrame)
+ContentCorner.CornerRadius = UDim.new(0,25)
+
+-- ===== SWITCH FUNCTION =====
+local function MakeSwitch(parent,text,posY,globalVar)
+    local container = Instance.new("Frame", parent)
+    container.Size = UDim2.fromScale(0.9,0.08)
+    container.Position = UDim2.fromScale(0.05,posY)
+    container.BackgroundColor3 = Color3.fromRGB(30,30,30)
+    local c = Instance.new("UICorner", container)
+    c.CornerRadius = UDim.new(0,15)
+
+    local label = Instance.new("TextLabel", container)
+    label.Size = UDim2.fromScale(0.7,1)
+    label.Position = UDim2.fromScale(0,0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(144,238,144) -- أخضر فاتح
+    label.TextScaled = true
+    label.Font = Enum.Font.GothamBold
+
+    local toggle = Instance.new("TextButton", container)
+    toggle.Size = UDim2.fromScale(0.25,0.6)
+    toggle.Position = UDim2.fromScale(0.72,0.2)
+    toggle.BackgroundColor3 = Color3.fromRGB(70,0,0)
+    toggle.Text = "OFF"
+    toggle.TextColor3 = Color3.new(1,1,1)
+    local tcorner = Instance.new("UICorner", toggle)
+    tcorner.CornerRadius = UDim.new(0,15)
+
+    toggle.MouseButton1Click:Connect(function()
+        _G[globalVar] = not _G[globalVar]
+        if _G[globalVar] then
+            toggle.BackgroundColor3 = Color3.fromRGB(144,238,144)
+            toggle.Text = "ON"
+        else
+            toggle.BackgroundColor3 = Color3.fromRGB(70,0,0)
+            toggle.Text = "OFF"
+        end
+    end)
+end
+
+-- ===== ADD MOBILE SWITCHES =====
+local switches = {
+    {"Auto Farm","AutoFarm",0.02},
+    {"Auto Heal","AutoHeal",0.12},
+    {"Auto Skills","AutoSkills",0.22},
+    {"Auto Aura","AutoAura",0.32},
+    {"Auto Stats","AutoStats",0.42},
+    {"Auto Weapons","AutoWeapons",0.52},
+    {"Auto Styles","AutoStyles",0.62}
+}
+
+for _,v in ipairs(switches) do
+    MakeSwitch(ContentFrame,v[1],v[3],v[2])
+end
+
+-- ===== MOBILE NOTIFICATION =====
+pcall(function()
+    game.StarterGui:SetCore("SendNotification",{
+        Title="King of God Hub Ultimate",
+        Text="Mobile GUI Loaded! RightCtrl to Toggle",
+        Duration=5
+    })
+end)
